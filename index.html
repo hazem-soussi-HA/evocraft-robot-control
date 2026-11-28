@@ -17,82 +17,7 @@
   <div class="watermark" aria-hidden="true">© Hazem Soussi — EvoControl Protected Demo</div>
 
   <!-- ACCESS GATE -->
-  <section class="gate" id="gate" aria-labelledby="gate-title">
-    <div class="gate-card">
-      <div class="gate-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/><circle cx="12" cy="16" r="1.5"/></svg>
-        <span>Protected Demo Access</span>
-      </div>
-      <p class="gate-eyebrow">Evocraft Robot Control Concept</p>
-      <h1 id="gate-title">EvoControl</h1>
-      <p class="gate-lead">Protected portfolio demonstration by <strong>Hazem Soussi</strong>. Generate a secure access request, then enter your passkey after Hazem approves it.</p>
-
-      <div class="gate-tabs" role="tablist" aria-label="Access options">
-        <button class="gate-tab active" role="tab" aria-selected="true" aria-controls="panel-request" id="tab-request" data-tab="request">Request Access</button>
-        <button class="gate-tab" role="tab" aria-selected="false" aria-controls="panel-passkey" id="tab-passkey" data-tab="passkey">I Have a Passkey</button>
-      </div>
-
-      <div class="gate-panel" id="panel-request" role="tabpanel" aria-labelledby="tab-request">
-        <form class="gate-form" id="request-form" autocomplete="off">
-          <div class="form-grid">
-            <div class="field">
-              <label class="gate-label" for="req-name">Full Name</label>
-              <input class="gate-input" id="req-name" name="name" type="text" placeholder="Your full name" required maxlength="80" />
-            </div>
-            <div class="field">
-              <label class="gate-label" for="req-username">Username / Profile</label>
-              <input class="gate-input" id="req-username" name="username" type="text" placeholder="LinkedIn, GitHub, or username" required maxlength="80" />
-            </div>
-          </div>
-          <div class="field">
-            <label class="gate-label" for="req-email">Email</label>
-            <input class="gate-input" id="req-email" name="email" type="email" placeholder="you@example.com" required maxlength="120" />
-          </div>
-          <div class="field">
-            <label class="gate-label" for="req-reason">Reason / Message</label>
-            <textarea class="gate-input gate-textarea" id="req-reason" name="message" placeholder="Tell Hazem who you are and why you'd like to see the demo" rows="3" maxlength="600"></textarea>
-          </div>
-          <div class="gate-note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>A passkey is generated automatically for your request. Submit the request on GitHub so Hazem can review it. The passkey works only after Hazem approves and activates it.</span>
-          </div>
-          <button class="btn btn-primary btn-full" type="submit" id="request-submit">Generate Secure Request</button>
-          <p class="gate-error" id="request-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
-      <div class="gate-panel hidden" id="panel-passkey" role="tabpanel" aria-labelledby="tab-passkey">
-        <form class="gate-form" id="passkey-form" autocomplete="off">
-          <label class="gate-label" for="passkey-input">Personal Passkey</label>
-          <div class="gate-input-row">
-            <input class="gate-input" id="passkey-input" name="passkey" type="password" placeholder="Enter your passkey" spellcheck="false" autocomplete="off" />
-            <button class="btn btn-primary" type="submit">Unlock</button>
-          </div>
-          <p class="gate-error" id="passkey-status" role="status" aria-live="polite"></p>
-        </form>
-        <p class="gate-foot" style="border-top:none;padding-top:.5rem;">Don’t have a passkey? Use <button class="link-btn" type="button" data-switch="request">Request Access</button> and Hazem will contact you.</p>
-      </div>
-
-      <div class="gate-meta">
-        <div class="gate-meta-item">
-          <span class="meta-k">Owner</span>
-          <span class="meta-v">Hazem Soussi</span>
-        </div>
-        <div class="gate-meta-item">
-          <span class="meta-k">Project</span>
-          <span class="meta-v">Evocraft / Flutter Robot Control</span>
-        </div>
-        <div class="gate-meta-item">
-          <span class="meta-k">Access</span>
-          <span class="meta-v">By request / passkey</span>
-        </div>
-      </div>
-      <p class="gate-foot">© 2026 Hazem Soussi. All rights reserved. Unauthorized copying, redistribution, or reuse is prohibited.</p>
-    </div>
-  </section>
-
-  <!-- APP -->
-  <div class="app-shell hidden" id="app-shell">
+  <div class="app-shell" id="app-shell">
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand">
@@ -110,7 +35,7 @@
           <span class="owner-dot"></span>
           Lead Developer: Hazem Soussi
         </div>
-        <button class="btn btn-ghost" id="lock-btn" type="button">Lock</button>
+        <a class="btn btn-ghost" href="#contact-panel">Contact</a>
       </div>
     </header>
 
@@ -250,6 +175,30 @@
           </div>
         </div>
 
+        <div class="panel" id="contact-panel">
+          <div class="panel-head">
+            <h2>Contact / Collaborate</h2>
+            <span class="panel-tag">OPEN</span>
+          </div>
+          <p class="panel-desc">Interested in this project, collaboration, or a professional opportunity? Send Hazem a message.</p>
+          <form id="contact-form" class="gate-form" autocomplete="off">
+            <div class="field">
+              <label class="gate-label" for="contact-name">Name</label>
+              <input class="gate-input" id="contact-name" type="text" placeholder="Your name" required maxlength="80" />
+            </div>
+            <div class="field">
+              <label class="gate-label" for="contact-email">Email</label>
+              <input class="gate-input" id="contact-email" type="email" placeholder="you@example.com" required maxlength="120" />
+            </div>
+            <div class="field">
+              <label class="gate-label" for="contact-message">Message</label>
+              <textarea class="gate-input gate-textarea" id="contact-message" rows="3" placeholder="How can Hazem help?" required maxlength="800"></textarea>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">Send Message</button>
+            <p class="gate-error" id="contact-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
         <div class="panel panel-note">
           <div class="panel-head">
             <h2>Project Context</h2>
@@ -258,7 +207,7 @@
             <li><strong>Origin:</strong> Evocraft Startup internship concept (2021) — Flutter mobile app for robot control via Bluetooth.</li>
             <li><strong>Developer Lead:</strong> Hazem Soussi.</li>
             <li><strong>This demo:</strong> Modern web emulation with mock telemetry/service for portfolio demonstration.</li>
-            <li><strong>Protection:</strong> Access-gated, watermarked, and copyright-marked. Public code visibility does not grant reuse rights.</li>
+            <li><strong>Protection:</strong> Open demo, watermarked, and copyright-marked. Public code visibility does not grant reuse rights.</li>
           </ul>
         </div>
       </section>
