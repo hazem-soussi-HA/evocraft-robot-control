@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Hazem Soussi">
+  <meta name="copyright" content="© 2026 Hazem Soussi. All rights reserved.">
+  <title>EvoControl — Secure Robot Command Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="watermark" aria-hidden="true">© Hazem Soussi — EvoControl Protected Demo</div>
+
+  <!-- ACCESS GATE -->
+  <section class="gate" id="gate" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <div class="gate-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/><circle cx="12" cy="16" r="1.5"/></svg>
+        <span>Protected Demo Access</span>
+      </div>
+      <p class="gate-eyebrow">Evocraft Robot Control Concept</p>
+      <h1 id="gate-title">EvoControl</h1>
+      <p class="gate-lead">This is a protected portfolio demonstration by <strong>Hazem Soussi</strong>. Authorized access is required to view the interactive emulation.</p>
+
+      <form class="gate-form" id="gate-form" autocomplete="off">
+        <label class="gate-label" for="access-key">Developer Access Key</label>
+        <div class="gate-input-row">
+          <input class="gate-input" id="access-key" name="access-key" type="password" placeholder="Enter access key" spellcheck="false" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">Unlock</button>
+        </div>
+        <p class="gate-error" id="gate-error" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="gate-meta">
+        <div class="gate-meta-item">
+          <span class="meta-k">Owner</span>
+          <span class="meta-v">Hazem Soussi</span>
+        </div>
+        <div class="gate-meta-item">
+          <span class="meta-k">Project</span>
+          <span class="meta-v">Evocraft / Flutter Robot Control</span>
+        </div>
+        <div class="gate-meta-item">
+          <span class="meta-k">Status</span>
+          <span class="meta-v">Protected Emulation</span>
+        </div>
+      </div>
+      <p class="gate-foot">© 2026 Hazem Soussi. All rights reserved. Unauthorized copying, redistribution, or reuse is prohibited.</p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div class="app-shell hidden" id="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v1a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2v1a3 3 0 0 1-3 3h-1v1a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-1H7a3 3 0 0 1-3-3v-1a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2v-1a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 14h6"/></svg>
+          </span>
+          <div>
+            <div class="brand-name">EvoControl</div>
+            <div class="brand-sub">Secure Robot Command Interface</div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="owner-pill">
+          <span class="owner-dot"></span>
+          Lead Developer: Hazem Soussi
+        </div>
+        <button class="btn btn-ghost" id="lock-btn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="phone-column">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span id="clock">09:41</span>
+              <span class="status-icons">
+                <span class="status-signal" id="status-signal">BT</span>
+                <span id="status-battery">84%</span>
+              </span>
+            </div>
+
+            <div class="app-bar">
+              <div>
+                <div class="app-title">EvoControl</div>
+                <div class="app-subtitle" id="connection-label">Disconnected</div>
+              </div>
+              <div class="conn-badge disconnected" id="conn-badge">OFFLINE</div>
+            </div>
+
+            <div class="screen-content">
+              <div class="robot-card">
+                <div class="robot-visual">
+                  <div class="robot-glow" id="robot-glow"></div>
+                  <svg class="robot-svg" viewBox="0 0 180 180" fill="none">
+                    <rect x="52" y="32" width="76" height="54" rx="16" fill="#18253A" stroke="#5EEAD4" stroke-width="2"/>
+                    <circle cx="74" cy="54" r="7" fill="#0B1220" stroke="#60A5FA" stroke-width="2"/>
+                    <circle cx="106" cy="54" r="7" fill="#0B1220" stroke="#60A5FA" stroke-width="2"/>
+                    <circle cx="74" cy="54" r="2.5" fill="#5EEAD4" id="eye-l"/>
+                    <circle cx="106" cy="54" r="2.5" fill="#5EEAD4" id="eye-r"/>
+                    <rect x="76" y="68" width="28" height="6" rx="3" fill="#233754"/>
+                    <rect x="64" y="88" width="52" height="46" rx="14" fill="#142033" stroke="#334155" stroke-width="2"/>
+                    <rect x="38" y="96" width="20" height="34" rx="10" fill="#18253A" stroke="#334155" stroke-width="2"/>
+                    <rect x="122" y="96" width="20" height="34" rx="10" fill="#18253A" stroke="#334155" stroke-width="2"/>
+                    <rect x="68" y="136" width="16" height="22" rx="8" fill="#18253A" stroke="#334155" stroke-width="2"/>
+                    <rect x="96" y="136" width="16" height="22" rx="8" fill="#18253A" stroke="#334155" stroke-width="2"/>
+                    <path d="M90 32V18" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="90" cy="15" r="4" fill="#5EEAD4" id="antenna"/>
+                  </svg>
+                </div>
+                <div class="robot-info">
+                  <div class="robot-name" id="robot-name">EVO-01</div>
+                  <div class="robot-model">Evocraft Prototype Unit</div>
+                  <div class="robot-state" id="robot-state">Awaiting secure Bluetooth pairing</div>
+                </div>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="telemetry-cell">
+                  <span class="tel-label">Battery</span>
+                  <span class="tel-value" id="tel-battery">84%</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tel-label">Signal</span>
+                  <span class="tel-value" id="tel-signal">—</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tel-label">Speed</span>
+                  <span class="tel-value" id="tel-speed">0 cm/s</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tel-label">Mode</span>
+                  <span class="tel-value" id="tel-mode">IDLE</span>
+                </div>
+              </div>
+
+              <div class="control-pad">
+                <div class="pad-label">Motion Control</div>
+                <div class="dpad">
+                  <div></div>
+                  <button class="dpad-btn" data-cmd="forward" aria-label="Forward">▲</button>
+                  <div></div>
+                  <button class="dpad-btn" data-cmd="left" aria-label="Left">◀</button>
+                  <button class="dpad-btn dpad-stop" data-cmd="stop" aria-label="Stop">STOP</button>
+                  <button class="dpad-btn" data-cmd="right" aria-label="Right">▶</button>
+                  <div></div>
+                  <button class="dpad-btn" data-cmd="backward" aria-label="Backward">▼</button>
+                  <div></div>
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <button class="action-btn" data-cmd="scan"><span class="action-icon">⌖</span>Scan</button>
+                <button class="action-btn" data-cmd="light"><span class="action-icon">☼</span>Light</button>
+                <button class="action-btn" data-cmd="beep"><span class="action-icon">♪</span>Beep</button>
+                <button class="action-btn" data-cmd="home"><span class="action-icon">⌂</span>Home</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-column">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Secure Connection</h2>
+            <span class="panel-tag" id="security-tag">AES-GCM MOCK</span>
+          </div>
+          <p class="panel-desc">Simulated Bluetooth pairing with layered security checks. All commands are validated before dispatch in this demo environment.</p>
+          <div class="field">
+            <label for="device-select">Target Device</label>
+            <select id="device-select">
+              <option value="EVO-01">EVO-01 — Evocraft Prototype</option>
+              <option value="EVO-02">EVO-02 — Scout Unit</option>
+              <option value="EVO-03">EVO-03 — Lab Assistant</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="auth-pin">Pairing PIN</label>
+            <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" value="246810">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="connect-btn" type="button">Connect</button>
+            <button class="btn btn-secondary" id="disconnect-btn" type="button">Disconnect</button>
+          </div>
+          <div class="security-checks" id="security-checks">
+            <div class="check" data-check="auth"><span class="check-dot"></span>Identity verification</div>
+            <div class="check" data-check="session"><span class="check-dot"></span>Session token</div>
+            <div class="check" data-check="encrypt"><span class="check-dot"></span>Encrypted channel (mock)</div>
+            <div class="check" data-check="integrity"><span class="check-dot"></span>Command integrity</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Command Console</h2>
+            <span class="panel-tag">LIVE MOCK</span>
+          </div>
+          <div class="console" id="console" aria-live="polite"></div>
+          <div class="console-input-row">
+            <input id="command-input" type="text" placeholder="Type command: forward, scan, home..." autocomplete="off" />
+            <button class="btn btn-primary" id="send-cmd" type="button">Send</button>
+          </div>
+        </div>
+
+        <div class="panel panel-note">
+          <div class="panel-head">
+            <h2>Project Context</h2>
+          </div>
+          <ul class="context-list">
+            <li><strong>Origin:</strong> Evocraft Startup internship concept (2021) — Flutter mobile app for robot control via Bluetooth.</li>
+            <li><strong>Developer Lead:</strong> Hazem Soussi.</li>
+            <li><strong>This demo:</strong> Modern web emulation with mock telemetry/service for portfolio demonstration.</li>
+            <li><strong>Protection:</strong> Access-gated, watermarked, and copyright-marked. Public code visibility does not grant reuse rights.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
