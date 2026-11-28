@@ -10,7 +10,6 @@
   const ALLOWED_PASSKEY_HASHES = new Set([
     '23cb613b0cdbef908755a098a46d0b3c50cddf2e5252c254f36821f4785d4143', // owner/dev key
   ]);
-  const REQUEST_ENDPOINT = 'https://formsubmit.co/ajax/hazem.soussi@gmail.com';
   const SESSION_KEY = 'evocontrol_session';
   const SESSION_TTL_MS = 1000 * 60 * 45; // 45 min
   const ALLOWED_COMMANDS = new Set(['forward', 'backward', 'left', 'right', 'stop', 'scan', 'light', 'beep', 'home', 'status']);
@@ -46,6 +45,10 @@
   const statusBattery = $('status-battery');
   const clockEl = $('clock');
 
+  const PASSKEY_MAX_ATTEMPTS = 5;
+  const PASSKEY_LOCKOUT_MS = 60 * 1000;
+  const ATTEMPT_KEY = 'evocontrol_attempts';
+
   const state = {
     unlocked: false,
     connected: false,
@@ -59,6 +62,8 @@
     lastCommandAt: 0,
     sessionToken: null,
     telemetryTimer: null,
+    failedPasskeyAttempts: 0,
+    passkeyLockoutUntil: 0,
   };
 
   // ---------- Utilities ----------
@@ -198,50 +203,73 @@
       setStatus(requestStatus, 'Please fill in name, username/profile, and email.', 'err');
       return;
     }
+
+    const subject = `EvoControl Access Request — ${name}`;
+    const body = [
+      'Hello Hazem,',
+      '',
+      'I would like to request access to the EvoControl demo.',
+      '',
+      `Name: ${name}`,
+      `Username/Profile: ${username}`,
+      `Email: ${email}`,
+      `Message: ${message || '(No message provided)'}`,
+      '',
+      'Sent from the EvoControl protected demo access gate.',
+    ].join('\n');
+
+    const mailto = `mailto:hazem.soussi@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     requestSubmit.disabled = true;
-    requestSubmit.textContent = 'Sending...';
-    setStatus(requestStatus, 'Sending your request to Hazem Soussi...', '');
-    try {
-      const res = await fetch(REQUEST_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          name,
-          username,
-          email,
-          message: message || '(No message provided)',
-          _subject: `EvoControl Access Request — ${name}`,
-          _template: 'table',
-          _captcha: 'false',
-          project: 'EvoControl / Evocraft Robot Control Demo',
-          requested_at: new Date().toISOString(),
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success !== 'false') {
-        requestForm.reset();
-        setStatus(requestStatus, 'Request sent successfully. Hazem will review it and contact you by email with a passkey if approved.', 'ok');
-      } else {
-        throw new Error(data.message || 'Request failed');
-      }
-    } catch (err) {
-      const mailto = `mailto:hazem.soussi@gmail.com?subject=${encodeURIComponent('EvoControl Access Request')}&body=${encodeURIComponent(`Name: ${name}\nUsername/Profile: ${username}\nEmail: ${email}\nMessage: ${message}`)}`;
-      setStatus(requestStatus, 'Automatic sending failed. Please use your email client: ', 'err');
+    requestSubmit.textContent = 'Preparing...';
+    setStatus(requestStatus, 'Opening your email client with the request details...', 'ok');
+
+    // Open email client reliably
+    window.location.href = mailto;
+
+    // Also offer copy fallback
+    setTimeout(() => {
+      setStatus(requestStatus, 'Your email client should be open. If not, ', 'ok');
       const a = document.createElement('a');
       a.href = mailto;
-      a.textContent = 'send request by email';
+      a.textContent = 'click here to send the request';
       a.style.color = 'var(--accent)';
       a.style.textDecoration = 'underline';
+      a.style.fontWeight = '600';
       requestStatus.appendChild(a);
-    } finally {
+      requestStatus.appendChild(document.createTextNode('. After sending, Hazem will review it and email you a passkey if approved.'));
       requestSubmit.disabled = false;
-      requestSubmit.textContent = 'Send Access Request';
-    }
+      requestSubmit.textContent = 'Request Passkey by Email';
+    }, 900);
   });
 
   // ---------- Passkey Gate ----------
+  function loadAttempts() {
+    try {
+      const raw = localStorage.getItem(ATTEMPT_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      state.failedPasskeyAttempts = Number(data.failedPasskeyAttempts || 0);
+      state.passkeyLockoutUntil = Number(data.passkeyLockoutUntil || 0);
+    } catch {}
+  }
+  function saveAttempts() {
+    localStorage.setItem(ATTEMPT_KEY, JSON.stringify({
+      failedPasskeyAttempts: state.failedPasskeyAttempts,
+      passkeyLockoutUntil: state.passkeyLockoutUntil,
+    }));
+  }
+  function passkeyLockoutRemaining() {
+    return Math.max(0, state.passkeyLockoutUntil - Date.now());
+  }
+
   passkeyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const remaining = passkeyLockoutRemaining();
+    if (remaining > 0) {
+      setStatus(passkeyStatus, `Too many attempts. Try again in ${Math.ceil(remaining / 1000)}s.`, 'err');
+      return;
+    }
     const key = passkeyInput.value.trim();
     if (!key) {
       setStatus(passkeyStatus, 'Passkey is required.', 'err');
@@ -251,9 +279,22 @@
     try {
       const hash = await sha256(key);
       if (ALLOWED_PASSKEY_HASHES.has(hash)) {
+        state.failedPasskeyAttempts = 0;
+        state.passkeyLockoutUntil = 0;
+        saveAttempts();
         unlock();
       } else {
-        setStatus(passkeyStatus, 'Invalid passkey. Request access if you do not have one.', 'err');
+        state.failedPasskeyAttempts += 1;
+        if (state.failedPasskeyAttempts >= PASSKEY_MAX_ATTEMPTS) {
+          state.passkeyLockoutUntil = Date.now() + PASSKEY_LOCKOUT_MS;
+          state.failedPasskeyAttempts = 0;
+          saveAttempts();
+          setStatus(passkeyStatus, 'Too many failed attempts. Locked for 60 seconds.', 'err');
+        } else {
+          saveAttempts();
+          const left = PASSKEY_MAX_ATTEMPTS - state.failedPasskeyAttempts;
+          setStatus(passkeyStatus, `Invalid passkey. ${left} attempt(s) remaining before temporary lockout.`, 'err');
+        }
         log('Failed passkey attempt blocked.', 'err');
       }
     } catch {
@@ -460,6 +501,7 @@
   });
 
   // ---------- Boot ----------
+  loadAttempts();
   if (hasValidSession()) {
     unlock();
     log('Previous secure session restored.', 'info');

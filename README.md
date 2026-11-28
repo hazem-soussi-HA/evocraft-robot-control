@@ -25,8 +25,8 @@ Original concept: **Developed a Flutter mobile application to interface with rob
 - **Live mock robot service**: simulated Bluetooth pairing, command dispatch, telemetry updates, and command acknowledgments.
 - **Command controls**: forward/backward/left/right/stop, scan, light, beep, home, and console commands.
 - **Request-based access flow**:
-  - Visitors can submit an access request (name, username/profile, email, message)
-  - Request is sent to Hazem Soussi for review via Formsubmit AJAX
+  - Visitors submit an access request (name, username/profile, email, message)
+  - The form opens a prefilled email to Hazem Soussi for review
   - Approved visitors receive a personal passkey by email
   - Passkey is verified client-side against allowed SHA-256 hashes
 - **Security layers (demo)**:
