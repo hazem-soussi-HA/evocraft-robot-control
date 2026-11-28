@@ -26,9 +26,10 @@ Original concept: **Developed a Flutter mobile application to interface with rob
 - **Command controls**: forward/backward/left/right/stop, scan, light, beep, home, and console commands.
 - **Request-based access flow**:
   - Visitors submit an access request (name, username/profile, email, message)
-  - The form opens a prefilled email to Hazem Soussi for review
-  - Approved visitors receive a personal passkey by email
-  - Passkey is verified client-side against allowed SHA-256 hashes
+  - The app automatically generates a personal passkey and its SHA-256 hash
+  - The request opens a prefilled GitHub Issue for Hazem to review
+  - Hazem approves by adding the hash to `ALLOWED_PASSKEY_HASHES` and redeploying
+  - The passkey remains inactive until Hazem activates it
 - **Security layers (demo)**:
   - Request-access gate + personal passkey verification
   - Session token with expiry (sessionStorage)
@@ -42,8 +43,9 @@ Original concept: **Developed a Flutter mobile application to interface with rob
 ## Access Management
 
 - Owner/dev passkey hash is stored in `ALLOWED_PASSKEY_HASHES` in `app.js`.
-- To grant access to a new user, generate a passkey and add its SHA-256 hash to `ALLOWED_PASSKEY_HASHES`, then redeploy.
-- Generate a hash locally:
+- Access requests generate a passkey + SHA-256 hash automatically and include them in a GitHub Issue.
+- To approve a request, copy the hash from the issue into `ALLOWED_PASSKEY_HASHES` in `app.js`, commit, push, and send the passkey to the requester.
+- Manual hash generation (if needed):
 
 ```bash
 python3 - <<'PY'

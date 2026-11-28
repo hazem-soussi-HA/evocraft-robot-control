@@ -193,6 +193,15 @@
   });
 
   // ---------- Request Access ----------
+  function generatePasskey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    let raw = '';
+    for (let i = 0; i < bytes.length; i++) raw += chars[bytes[i] % chars.length];
+    return `EVO-${raw.slice(0,4)}-${raw.slice(4,8)}-${raw.slice(8,12)}`;
+  }
+
   requestForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('req-name').value.trim();
@@ -204,43 +213,71 @@
       return;
     }
 
-    const subject = `EvoControl Access Request — ${name}`;
-    const body = [
-      'Hello Hazem,',
-      '',
-      'I would like to request access to the EvoControl demo.',
-      '',
-      `Name: ${name}`,
-      `Username/Profile: ${username}`,
-      `Email: ${email}`,
-      `Message: ${message || '(No message provided)'}`,
-      '',
-      'Sent from the EvoControl protected demo access gate.',
-    ].join('\n');
-
-    const mailto = `mailto:hazem.soussi@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
     requestSubmit.disabled = true;
-    requestSubmit.textContent = 'Preparing...';
-    setStatus(requestStatus, 'Opening your email client with the request details...', 'ok');
+    requestSubmit.textContent = 'Generating secure request...';
+    setStatus(requestStatus, 'Generating your passkey and secure request...', '');
 
-    // Open email client reliably
-    window.location.href = mailto;
+    try {
+      const passkey = generatePasskey();
+      const hash = await sha256(passkey);
+      const issueTitle = `Access Request: ${name}`;
+      const issueBody = [
+        '## EvoControl Access Request',
+        '',
+        `- **Name:** ${name}`,
+        `- **Username/Profile:** ${username}`,
+        `- **Email:** ${email}`,
+        `- **Message:** ${message || '(No message provided)'}`,
+        `- **Requested at:** ${new Date().toISOString()}`,
+        '',
+        '## Generated Passkey (inactive until approved)',
+        '',
+        `- **Passkey:** \`${passkey}\``,
+        `- **SHA-256:** \`${hash}\``,
+        '',
+        '## Owner action',
+        '',
+        '1. Review the requester.',
+        '2. If approved, add the SHA-256 hash to `ALLOWED_PASSKEY_HASHES` in `app.js`.',
+        '3. Commit and push to `main` to redeploy.',
+        '4. Send the passkey to the requester by email.',
+        '',
+        '> The passkey does not work until the hash is added and deployed by Hazem Soussi.',
+      ].join('\n');
 
-    // Also offer copy fallback
-    setTimeout(() => {
-      setStatus(requestStatus, 'Your email client should be open. If not, ', 'ok');
-      const a = document.createElement('a');
-      a.href = mailto;
-      a.textContent = 'click here to send the request';
-      a.style.color = 'var(--accent)';
-      a.style.textDecoration = 'underline';
-      a.style.fontWeight = '600';
-      requestStatus.appendChild(a);
-      requestStatus.appendChild(document.createTextNode('. After sending, Hazem will review it and email you a passkey if approved.'));
+      const issueUrl = `https://github.com/hazem-soussi-HA/evocraft-robot-control/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
+
+      setStatus(requestStatus, '', 'ok');
+      requestStatus.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.style.display = 'grid';
+      wrap.style.gap = '.6rem';
+      wrap.innerHTML = `
+        <div style="color:var(--ok);font-weight:600;">Request prepared. Passkey generated (inactive until Hazem approves).</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.55;">Submit this request on GitHub so Hazem receives it. The passkey below will only work after Hazem adds its hash and redeploys.</div>
+        <div style="padding:.75rem 1rem;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-family:var(--mono);font-size:.82rem;color:var(--text);word-break:break-all;"><strong style="color:var(--muted);font-weight:600;">Passkey:</strong> ${passkey}</div>
+      `;
+      const link = document.createElement('a');
+      link.href = issueUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'btn btn-primary';
+      link.style.width = '100%';
+      link.style.textDecoration = 'none';
+      link.textContent = 'Submit Request on GitHub';
+      wrap.appendChild(link);
+      const note = document.createElement('div');
+      note.style.fontSize = '.78rem';
+      note.style.color = 'var(--muted-2)';
+      note.textContent = 'A GitHub account is needed to submit the issue. If you don’t have one, copy the passkey and email your request to hazem.soussi@gmail.com.';
+      wrap.appendChild(note);
+      requestStatus.appendChild(wrap);
+    } catch (err) {
+      setStatus(requestStatus, 'Could not generate the request. Please try again.', 'err');
+    } finally {
       requestSubmit.disabled = false;
-      requestSubmit.textContent = 'Request Passkey by Email';
-    }, 900);
+      requestSubmit.textContent = 'Generate Secure Request';
+    }
   });
 
   // ---------- Passkey Gate ----------
