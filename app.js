@@ -233,7 +233,6 @@
       case 'light':
         state.light = !state.light;
         log(state.light ? 'Headlight ON.' : 'Headlight OFF.', 'ok');
-        document.getElementById('antenna').setAttribute('fill', state.light ? '#fde68a' : '#5EEAD4');
         break;
       case 'beep':
         log('Buzzer signal sent: BEEP.', 'ok');
@@ -289,6 +288,164 @@
     }
   });
 
+  // ---------- 3D Scene ----------
+  let three = null;
+  function init3D() {
+    const canvas = $('robot-canvas');
+    if (!canvas || !window.THREE) return;
+    const THREE = window.THREE;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0b1220, 8, 22);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 5.5, 8);
+    camera.lookAt(0, 0.8, 0);
+
+    const ambient = new THREE.AmbientLight(0xbfdcff, 0.75);
+    scene.add(ambient);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+    dir.position.set(4, 8, 5);
+    scene.add(dir);
+    const accent = new THREE.PointLight(0x5eead4, 1.2, 20);
+    accent.position.set(-3, 3, 2);
+    scene.add(accent);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x0f1a28, roughness: 0.95, metalness: 0.05 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(30, 30, 0x2dd4bf, 0x1f334d);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const robot = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a2a42, metalness: 0.35, roughness: 0.45 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0e1726, metalness: 0.2, roughness: 0.6 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x2dd4bf, emissiveIntensity: 0.8 });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1.8), bodyMat);
+    body.position.y = 0.75;
+    robot.add(body);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1, 0.65, 0.9), bodyMat);
+    head.position.set(0, 1.45, 0.15);
+    robot.add(head);
+
+    const eyeGeo = new THREE.SphereGeometry(0.09, 16, 16);
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x60a5fa, emissiveIntensity: 1.2 });
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(-0.22, 1.47, 0.62); robot.add(eyeL);
+    const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(0.22, 1.47, 0.62); robot.add(eyeR);
+
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 12), darkMat);
+    antenna.position.set(0, 1.92, 0.15); robot.add(antenna);
+    const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), glowMat);
+    antennaTip.position.set(0, 2.12, 0.15); robot.add(antennaTip);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 20);
+    wheelGeo.rotateZ(Math.PI / 2);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+    const wheelPositions = [[-0.78,0.28,0.55],[0.78,0.28,0.55],[-0.78,0.28,-0.55],[0.78,0.28,-0.55]];
+    wheelPositions.forEach(p => { const w = new THREE.Mesh(wheelGeo, wheelMat); w.position.set(...p); robot.add(w); });
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.05), glowMat);
+    visor.position.set(0, 1.3, 0.62);
+    robot.add(visor);
+
+    scene.add(robot);
+
+    const trail = [];
+    const trailMax = 80;
+    const trailMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.6 });
+    let trailLine = null;
+
+    function resize() {
+      const w = canvas.clientWidth || 280;
+      const h = canvas.clientHeight || 190;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let heading = 0; // radians, 0 faces +Z
+    let pos = new THREE.Vector3(0, 0, 0);
+    let last = performance.now();
+    let scanAngle = 0;
+
+    function updateTrail() {
+      trail.push(pos.clone());
+      if (trail.length > trailMax) trail.shift();
+      if (trailLine) scene.remove(trailLine);
+      if (trail.length > 1) {
+        const pts = trail.map(p => new THREE.Vector3(p.x, 0.03, p.z));
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        trailLine = new THREE.Line(geo, trailMat);
+        scene.add(trailLine);
+      }
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      const moving = state.connected && state.mode !== 'IDLE' && state.mode !== 'SCAN' && state.mode !== 'HOMING';
+      const speed = (state.speed || 0) * 0.02; // scale cm/s to units/s
+
+      if (state.connected) {
+        if (state.mode === 'FORWARD') { pos.x += Math.sin(heading) * speed * dt; pos.z += Math.cos(heading) * speed * dt; }
+        if (state.mode === 'BACKWARD') { pos.x -= Math.sin(heading) * speed * dt; pos.z -= Math.cos(heading) * speed * dt; }
+        if (state.mode === 'LEFT') { heading += 1.8 * dt; }
+        if (state.mode === 'RIGHT') { heading -= 1.8 * dt; }
+        if (state.mode === 'SCAN') { scanAngle += dt * 2.5; heading += Math.sin(scanAngle) * 0.01; head.rotation.y = Math.sin(scanAngle * 1.4) * 0.7; }
+        else { head.rotation.y *= 0.9; }
+        if (state.mode === 'HOMING') {
+          const dirHome = pos.clone().multiplyScalar(-1);
+          const dist = dirHome.length();
+          if (dist > 0.05) {
+            dirHome.normalize();
+            pos.add(dirHome.multiplyScalar(speed * dt));
+            heading = Math.atan2(-pos.x, -pos.z);
+          } else { pos.set(0,0,0); }
+        }
+      }
+
+      // bounds
+      pos.x = Math.max(-10, Math.min(10, pos.x));
+      pos.z = Math.max(-10, Math.min(10, pos.z));
+
+      robot.position.set(pos.x, 0, pos.z);
+      robot.rotation.y = heading;
+
+      // camera follow
+      const camTarget = new THREE.Vector3(pos.x, 1.2, pos.z);
+      const camPos = new THREE.Vector3(pos.x - Math.sin(heading) * 5.5, 4.8, pos.z - Math.cos(heading) * 5.5);
+      camera.position.lerp(camPos, 0.04);
+      camera.lookAt(camTarget);
+
+      // antenna glow when connected
+      const lit = state.light;
+      antennaTip.material.color.setHex(lit ? 0xfde68a : 0x5eead4);
+      antennaTip.material.emissive.setHex(lit ? 0xfbbf24 : 0x2dd4bf);
+      antennaTip.material.emissiveIntensity = state.connected ? (lit ? 1.6 : 0.8 + Math.sin(now * 0.005) * 0.4) : 0.15;
+
+      if (state.connected && (state.mode === 'FORWARD' || state.mode === 'BACKWARD' || state.mode === 'HOMING') && Math.random() < 0.15) updateTrail();
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    three = { renderer, scene, camera, robot, pos, getHeading: () => heading, reset: () => { pos.set(0,0,0); heading = 0; trail.length = 0; if (trailLine) { scene.remove(trailLine); trailLine = null; } } };
+  }
+
   // ---------- Contact ----------
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
@@ -310,6 +467,7 @@
   }
 
   // ---------- Boot ----------
+  init3D();
   updateUI();
   log('EvoControl demo ready. Lead developer: Hazem Soussi.', 'ok');
   log('Demo mode: commands are simulated for portfolio presentation.', 'info');

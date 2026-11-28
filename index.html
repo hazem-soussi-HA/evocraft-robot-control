@@ -62,23 +62,10 @@
 
             <div class="screen-content">
               <div class="robot-card">
-                <div class="robot-visual">
+                <div class="robot-visual robot-visual-3d">
                   <div class="robot-glow" id="robot-glow"></div>
-                  <svg class="robot-svg" viewBox="0 0 180 180" fill="none">
-                    <rect x="52" y="32" width="76" height="54" rx="16" fill="#18253A" stroke="#5EEAD4" stroke-width="2"/>
-                    <circle cx="74" cy="54" r="7" fill="#0B1220" stroke="#60A5FA" stroke-width="2"/>
-                    <circle cx="106" cy="54" r="7" fill="#0B1220" stroke="#60A5FA" stroke-width="2"/>
-                    <circle cx="74" cy="54" r="2.5" fill="#5EEAD4" id="eye-l"/>
-                    <circle cx="106" cy="54" r="2.5" fill="#5EEAD4" id="eye-r"/>
-                    <rect x="76" y="68" width="28" height="6" rx="3" fill="#233754"/>
-                    <rect x="64" y="88" width="52" height="46" rx="14" fill="#142033" stroke="#334155" stroke-width="2"/>
-                    <rect x="38" y="96" width="20" height="34" rx="10" fill="#18253A" stroke="#334155" stroke-width="2"/>
-                    <rect x="122" y="96" width="20" height="34" rx="10" fill="#18253A" stroke="#334155" stroke-width="2"/>
-                    <rect x="68" y="136" width="16" height="22" rx="8" fill="#18253A" stroke="#334155" stroke-width="2"/>
-                    <rect x="96" y="136" width="16" height="22" rx="8" fill="#18253A" stroke="#334155" stroke-width="2"/>
-                    <path d="M90 32V18" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round"/>
-                    <circle cx="90" cy="15" r="4" fill="#5EEAD4" id="antenna"/>
-                  </svg>
+                  <canvas id="robot-canvas" aria-label="3D robot movement preview"></canvas>
+                  <div class="scene-badge">LIVE 3D</div>
                 </div>
                 <div class="robot-info">
                   <div class="robot-name" id="robot-name">EVO-01</div>
@@ -214,6 +201,7 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
