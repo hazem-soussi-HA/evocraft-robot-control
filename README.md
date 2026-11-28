@@ -30,6 +30,8 @@ Original concept: **Developed a Flutter mobile application to interface with rob
   - The request opens a prefilled GitHub Issue for Hazem to review
   - Hazem approves by adding the hash to `ALLOWED_PASSKEY_HASHES` and redeploying
   - The passkey remains inactive until Hazem activates it
+  - Copy button for generated passkey
+  - Optional owner notification on successful unlock via ntfy.sh
 - **Security layers (demo)**:
   - Request-access gate + personal passkey verification
   - Session token with expiry (sessionStorage)
@@ -53,6 +55,12 @@ import hashlib
 print(hashlib.sha256("YOUR_PASSKEY_HERE".encode()).hexdigest())
 PY
 ```
+
+## Notifications
+
+- Set `NOTIFY_URL` in `app.js` to your ntfy topic, e.g. `https://ntfy.sh/<your-private-topic>`.
+- Subscribe on your phone/desktop: https://ntfy.sh
+- When a passkey is used successfully, the demo sends a notification (hash prefix + timestamp, no passkey).
 
 ## Important Security Note
 

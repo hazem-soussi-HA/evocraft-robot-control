@@ -10,6 +10,8 @@
   const ALLOWED_PASSKEY_HASHES = new Set([
     '23cb613b0cdbef908755a098a46d0b3c50cddf2e5252c254f36821f4785d4143', // owner/dev key
   ]);
+  // Open-source notification via ntfy.sh. Change topic to a private one and subscribe at https://ntfy.sh/<topic>
+  const NOTIFY_URL = 'https://ntfy.sh/hazem-evocraft-access-2026';
   const SESSION_KEY = 'evocontrol_session';
   const SESSION_TTL_MS = 1000 * 60 * 45; // 45 min
   const ALLOWED_COMMANDS = new Set(['forward', 'backward', 'left', 'right', 'stop', 'scan', 'light', 'beep', 'home', 'status']);
@@ -70,6 +72,17 @@
   async function sha256(text) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function notifyOwner(title, message) {
+    if (!NOTIFY_URL) return;
+    try {
+      await fetch(NOTIFY_URL, {
+        method: 'POST',
+        headers: { 'Title': title, 'Priority': 'default', 'Tags': 'robot,key' },
+        body: message,
+      });
+    } catch {}
   }
 
   function nowTime() {
@@ -255,8 +268,23 @@
       wrap.innerHTML = `
         <div style="color:var(--ok);font-weight:600;">Request prepared. Passkey generated (inactive until Hazem approves).</div>
         <div style="font-size:.82rem;color:var(--muted);line-height:1.55;">Submit this request on GitHub so Hazem receives it. The passkey below will only work after Hazem adds its hash and redeploys.</div>
-        <div style="padding:.75rem 1rem;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-family:var(--mono);font-size:.82rem;color:var(--text);word-break:break-all;"><strong style="color:var(--muted);font-weight:600;">Passkey:</strong> ${passkey}</div>
+        <div style="display:flex;gap:.5rem;align-items:stretch;">
+          <div id="generated-passkey" style="flex:1;padding:.75rem 1rem;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-family:var(--mono);font-size:.82rem;color:var(--text);word-break:break-all;"><strong style="color:var(--muted);font-weight:600;">Passkey:</strong> <span id="generated-passkey-value">${passkey}</span></div>
+          <button type="button" class="btn btn-secondary" id="copy-passkey-btn" style="padding:.75rem 1rem;white-space:nowrap;">Copy</button>
+        </div>
       `;
+      const copyBtn = wrap.querySelector('#copy-passkey-btn');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(passkey);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+        } catch {
+          copyBtn.textContent = 'Copy failed';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+        }
+      });
+
       const link = document.createElement('a');
       link.href = issueUrl;
       link.target = '_blank';
@@ -319,6 +347,10 @@
         state.failedPasskeyAttempts = 0;
         state.passkeyLockoutUntil = 0;
         saveAttempts();
+        notifyOwner(
+          'EvoControl access granted',
+          `A passkey was used at ${new Date().toISOString()} (hash prefix: ${hash.slice(0, 12)}...)`
+        );
         unlock();
       } else {
         state.failedPasskeyAttempts += 1;
