@@ -7,7 +7,10 @@
   // © 2026 Hazem Soussi. All rights reserved.
   // ============================================================
 
-  const ACCESS_HASH = '23cb613b0cdbef908755a098a46d0b3c50cddf2e5252c254f36821f4785d4143';
+  const ALLOWED_PASSKEY_HASHES = new Set([
+    '23cb613b0cdbef908755a098a46d0b3c50cddf2e5252c254f36821f4785d4143', // owner/dev key
+  ]);
+  const REQUEST_ENDPOINT = 'https://formsubmit.co/ajax/hazem.soussi@gmail.com';
   const SESSION_KEY = 'evocontrol_session';
   const SESSION_TTL_MS = 1000 * 60 * 45; // 45 min
   const ALLOWED_COMMANDS = new Set(['forward', 'backward', 'left', 'right', 'stop', 'scan', 'light', 'beep', 'home', 'status']);
@@ -16,9 +19,12 @@
   const $ = (id) => document.getElementById(id);
   const gate = $('gate');
   const appShell = $('app-shell');
-  const gateForm = $('gate-form');
-  const gateError = $('gate-error');
-  const accessKeyInput = $('access-key');
+  const requestForm = $('request-form');
+  const requestStatus = $('request-status');
+  const requestSubmit = $('request-submit');
+  const passkeyForm = $('passkey-form');
+  const passkeyInput = $('passkey-input');
+  const passkeyStatus = $('passkey-status');
   const lockBtn = $('lock-btn');
   const connectBtn = $('connect-btn');
   const disconnectBtn = $('disconnect-btn');
@@ -134,14 +140,21 @@
     } catch { return false; }
   }
 
+  function setStatus(el, msg, type = '') {
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'gate-error' + (type ? ' status-' + type : '');
+  }
+
   function unlock() {
     state.unlocked = true;
     if (!state.sessionToken) state.sessionToken = makeSessionToken();
     saveSession();
     gate.classList.add('hidden');
     appShell.classList.remove('hidden');
-    gateError.textContent = '';
-    accessKeyInput.value = '';
+    setStatus(passkeyStatus, '');
+    setStatus(requestStatus, '');
+    if (passkeyInput) passkeyInput.value = '';
     log('Access granted. Protected demo session initialized.', 'ok');
     log('Developer lead: Hazem Soussi. Unauthorized reuse is prohibited.', 'warn');
     updateUI();
@@ -153,33 +166,98 @@
     clearSession();
     appShell.classList.add('hidden');
     gate.classList.remove('hidden');
-    gateError.textContent = reason === 'Session locked.' ? '' : reason;
+    if (reason !== 'Session locked.') setStatus(passkeyStatus, reason, 'err');
   }
 
-  // ---------- Access Gate ----------
-  gateForm.addEventListener('submit', async (e) => {
+  // ---------- Tabs ----------
+  function switchTab(tab) {
+    document.querySelectorAll('.gate-tab').forEach(btn => {
+      const active = btn.dataset.tab === tab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.gate-panel').forEach(panel => {
+      panel.classList.toggle('hidden', panel.id !== `panel-${tab}`);
+    });
+  }
+  document.querySelectorAll('.gate-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll('[data-switch]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-switch')));
+  });
+
+  // ---------- Request Access ----------
+  requestForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const key = accessKeyInput.value.trim();
-    if (!key) {
-      gateError.textContent = 'Access key is required.';
+    const name = $('req-name').value.trim();
+    const username = $('req-username').value.trim();
+    const email = $('req-email').value.trim();
+    const message = $('req-reason').value.trim();
+    if (!name || !username || !email) {
+      setStatus(requestStatus, 'Please fill in name, username/profile, and email.', 'err');
       return;
     }
-    gateError.textContent = 'Verifying...';
+    requestSubmit.disabled = true;
+    requestSubmit.textContent = 'Sending...';
+    setStatus(requestStatus, 'Sending your request to Hazem Soussi...', '');
+    try {
+      const res = await fetch(REQUEST_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name,
+          username,
+          email,
+          message: message || '(No message provided)',
+          _subject: `EvoControl Access Request — ${name}`,
+          _template: 'table',
+          _captcha: 'false',
+          project: 'EvoControl / Evocraft Robot Control Demo',
+          requested_at: new Date().toISOString(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success !== 'false') {
+        requestForm.reset();
+        setStatus(requestStatus, 'Request sent successfully. Hazem will review it and contact you by email with a passkey if approved.', 'ok');
+      } else {
+        throw new Error(data.message || 'Request failed');
+      }
+    } catch (err) {
+      const mailto = `mailto:hazem.soussi@gmail.com?subject=${encodeURIComponent('EvoControl Access Request')}&body=${encodeURIComponent(`Name: ${name}\nUsername/Profile: ${username}\nEmail: ${email}\nMessage: ${message}`)}`;
+      setStatus(requestStatus, 'Automatic sending failed. Please use your email client: ', 'err');
+      const a = document.createElement('a');
+      a.href = mailto;
+      a.textContent = 'send request by email';
+      a.style.color = 'var(--accent)';
+      a.style.textDecoration = 'underline';
+      requestStatus.appendChild(a);
+    } finally {
+      requestSubmit.disabled = false;
+      requestSubmit.textContent = 'Send Access Request';
+    }
+  });
+
+  // ---------- Passkey Gate ----------
+  passkeyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = passkeyInput.value.trim();
+    if (!key) {
+      setStatus(passkeyStatus, 'Passkey is required.', 'err');
+      return;
+    }
+    setStatus(passkeyStatus, 'Verifying passkey...', '');
     try {
       const hash = await sha256(key);
-      // Constant-time-ish comparison
-      let diff = hash.length ^ ACCESS_HASH.length;
-      for (let i = 0; i < Math.max(hash.length, ACCESS_HASH.length); i++) {
-        diff |= (hash.charCodeAt(i) || 0) ^ (ACCESS_HASH.charCodeAt(i) || 0);
-      }
-      if (diff === 0) {
+      if (ALLOWED_PASSKEY_HASHES.has(hash)) {
         unlock();
       } else {
-        gateError.textContent = 'Invalid access key. This demo is protected.';
-        log('Failed access attempt blocked.', 'err');
+        setStatus(passkeyStatus, 'Invalid passkey. Request access if you do not have one.', 'err');
+        log('Failed passkey attempt blocked.', 'err');
       }
     } catch {
-      gateError.textContent = 'Verification failed. Please try again.';
+      setStatus(passkeyStatus, 'Verification failed. Please try again.', 'err');
     }
   });
 

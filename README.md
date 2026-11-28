@@ -24,8 +24,13 @@ Original concept: **Developed a Flutter mobile application to interface with rob
 - **Mobile-style emulation UI**: phone frame, status bar, robot visualization, controls, telemetry.
 - **Live mock robot service**: simulated Bluetooth pairing, command dispatch, telemetry updates, and command acknowledgments.
 - **Command controls**: forward/backward/left/right/stop, scan, light, beep, home, and console commands.
+- **Request-based access flow**:
+  - Visitors can submit an access request (name, username/profile, email, message)
+  - Request is sent to Hazem Soussi for review via Formsubmit AJAX
+  - Approved visitors receive a personal passkey by email
+  - Passkey is verified client-side against allowed SHA-256 hashes
 - **Security layers (demo)**:
-  - Access gate with SHA-256 key verification
+  - Request-access gate + personal passkey verification
   - Session token with expiry (sessionStorage)
   - Simulated secure pairing checks (identity, session, encrypted channel, command integrity)
   - Command allowlist + input validation
@@ -33,6 +38,19 @@ Original concept: **Developed a Flutter mobile application to interface with rob
   - Mock command integrity checksum
   - Basic UI deterrents (context-menu/copy shortcut restrictions)
   - Visible copyright watermark and ownership notices
+
+## Access Management
+
+- Owner/dev passkey hash is stored in `ALLOWED_PASSKEY_HASHES` in `app.js`.
+- To grant access to a new user, generate a passkey and add its SHA-256 hash to `ALLOWED_PASSKEY_HASHES`, then redeploy.
+- Generate a hash locally:
+
+```bash
+python3 - <<'PY'
+import hashlib
+print(hashlib.sha256("YOUR_PASSKEY_HERE".encode()).hexdigest())
+PY
+```
 
 ## Important Security Note
 

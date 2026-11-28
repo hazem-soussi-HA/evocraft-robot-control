@@ -91,6 +91,32 @@ button { cursor: pointer; }
   border-color: rgba(94,234,212,0.4); box-shadow: 0 0 0 4px rgba(94,234,212,0.08);
 }
 .gate-error { min-height: 1.4em; margin-top: .6rem; font-size: .85rem; color: var(--danger); }
+.gate-error.status-ok { color: var(--ok); }
+.gate-error.status-err { color: var(--danger); }
+
+.gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.25rem; padding: .35rem; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; }
+.gate-tab {
+  padding: .75rem 1rem; border-radius: 10px; border: 1px solid transparent; background: transparent;
+  color: var(--muted); font-weight: 600; font-size: .88rem; transition: .2s;
+}
+.gate-tab:hover { color: var(--text); }
+.gate-tab.active { background: rgba(94,234,212,0.1); border-color: rgba(94,234,212,0.18); color: var(--accent); }
+.gate-panel.hidden { display: none; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.field { margin-bottom: 0; }
+.gate-form .field { margin-bottom: 1rem; }
+.gate-textarea { resize: vertical; min-height: 88px; max-height: 200px; line-height: 1.5; }
+.btn-full { width: 100%; }
+.gate-note {
+  display: flex; gap: .65rem; align-items: flex-start; padding: .85rem 1rem; margin-bottom: 1rem;
+  background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.15); border-radius: 12px;
+  font-size: .82rem; color: var(--muted); line-height: 1.55;
+}
+.gate-note svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--accent-2); margin-top: .1rem; }
+.link-btn {
+  background: none; border: none; color: var(--accent); font: inherit; font-weight: 600;
+  cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px;
+}
 .gate-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
 .gate-meta-item { padding: .9rem; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; }
 .meta-k { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-2); margin-bottom: .2rem; }
